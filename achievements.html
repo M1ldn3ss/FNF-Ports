@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achievements · FNF Ports by Astreek</title>
+<meta name="description" content="Your Indie Cross achievements from the web version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF PORTS</b><small>BY ASTREEK</small></span></a>
+    <nav class="toplinks">
+      <a href="index.html">HOME</a>
+      <a href="indie-cross.html">INDIE CROSS</a>
+      <a href="bobs-onslaught.html">BOB'S ONSLAUGHT</a>
+      <a href="install.html">INSTALL</a>
+      <a href="achievements.html" aria-current="page">ACHIEVEMENTS</a>
+      <a href="faq.html">FAQ</a>
+      <a href="report.html">REPORT</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <img class="bg" src="img/indie-story-bg.jpg" alt="">
+    <div class="wrap">
+      <div>
+        <span class="label" style="--c:var(--gold)">INDIE CROSS</span>
+        <h1 class="h-xl" style="margin-top:14px;font-size:clamp(40px,6vw,76px)">ACHIEVEMENTS</h1>
+      </div>
+      <img class="sk" src="img/sk-cup.webp" alt="" style="width:min(260px,30%)">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="ach-progress panel" style="--c:var(--gold)">
+        <div>
+          <div class="ach-count"><b id="achGot">0</b> / <span id="achTotal">17</span> <small>UNLOCKED</small></div>
+          <div class="ach-bar"><i id="achBar"></i></div>
+          <p class="muted" id="achNote" style="margin:12px 0 0">Loading…</p>
+        </div>
+        <a class="btn" href="https://erthacoolyetlol72.github.io/IndieCross-Port/" target="_blank" rel="noopener">▶ PLAY</a>
+      </div>
+      <div id="achList"></div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  // Same list as the game (Achievements.hx). Secret ones stay hidden until unlocked.
+  var A = [
+    ["BRONZE", "#db944d", [[148410, "Captured", "Lose to Sans and Papyrus", true, "b1"]]],
+    ["SILVER", "#c0c0c0", [
+      [148408, "Unworthy", "Hit 50 blue bone notes", false, "s1"],
+      [148409, "Unworthy II", "Hit 50 ink notes", false, "s2"],
+      [148405, "Unworthy III", "Die on Despair 50 times", false, "s3"],
+      [148406, "Pacifist", "Choose peace", false, "s4"],
+      [148422, "Genocide", "Kill Sans", false, "s5"]]],
+    ["GOLD", "#ffcc33", [
+      [148412, "Gose?", "Play the secret Gose song", true, "g1"],
+      [157761, "Take One For The Team", "Die protecting Mugman", true, "g2"],
+      [157762, "Saness", "Play the secret Saness song", true, "g3"],
+      [158227, "Courage", "Beat Last Reel on hard without dodging once", true, "g4"]]],
+    ["PLATINUM", "#fee068", [
+      [148401, "The Legendary Chalice", "FC the entire Cuphead week on Hard", false, "p1"],
+      [148402, "Determination", "FC the entire Sans week on Hard", false, "p2"],
+      [148400, "Bring Home the Bacon", "FC the entire Ink Demon week on Hard", false, "p3"],
+      [148398, "Ultimate Knockout", "Defeat Nightmare Cuphead", false, "p4"],
+      [148399, "bad time", "Defeat Nightmare Sans", false, "p5"],
+      [148397, "Inking Mistake", "Defeat Nightmare Bendy", false, "p6"],
+      [148396, "The End", "Beat every week", false, "p7"]]]
+  ];
+  var data = null;
+  try { data = JSON.parse(localStorage.getItem("indiecross-achievements") || "null"); } catch (e) {}
+  var got = {};
+  ((data && data.unlocked) || []).forEach(function (id) { got[id] = true; });
+
+  var total = 0, have = 0, html = "";
+  A.forEach(function (tier) {
+    html += '<h2 class="ach-tier" style="--c:' + tier[1] + '">' + tier[0] + '</h2><div class="ach-grid">';
+    tier[2].forEach(function (a) {
+      total++;
+      var on = !!got[a[0]];
+      if (on) have++;
+      var hidden = a[3] && !on;
+      html += '<div class="ach' + (on ? " on" : "") + '" style="--c:' + tier[1] + '">' +
+        '<img src="img/ach/' + (hidden ? "locked" : a[4]) + '.png" alt="" loading="lazy">' +
+        '<div><h3>' + (hidden ? "???" : a[1]) + '</h3><p>' + (hidden ? "Secret achievement" : a[2]) + '</p></div>' +
+        '<span class="state">' + (on ? "UNLOCKED" : "LOCKED") + '</span></div>';
+    });
+    html += "</div>";
+  });
+  document.getElementById("achList").innerHTML = html;
+  document.getElementById("achGot").textContent = have;
+  document.getElementById("achTotal").textContent = total;
+  document.getElementById("achBar").style.width = (100 * have / total) + "%";
+  document.getElementById("achNote").textContent = data
+    ? "From the web version of Indie Cross on this device" + (data.updated ? " · last updated " + new Date(data.updated).toLocaleString() : "") + "."
+    : "No save found on this device yet. Play Indie Cross in this browser and your achievements will show up here.";
+})();
+</script>
+
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF PORTS</b><small>BY ASTREEK</small></span></a>
+      <p>Unofficial fan ports. Every mod belongs to its original team.</p>
+    </div>
+    <nav><a href="index.html">Home</a><a href="indie-cross.html">Indie Cross</a><a href="bobs-onslaught.html">Bob's Onslaught</a><a href="install.html">Install</a><a href="report.html">Report a problem</a></nav>
+  </div>
+</footer>
+<a class="peek" href="report.html" aria-label="Report a problem"><span>FOUND A BUG?</span><img src="img/bendy-cutout.png" alt=""></a>
+<script src="music.js"></script>
+</body>
+</html>
