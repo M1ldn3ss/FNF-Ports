@@ -1,47 +1,72 @@
 // Indie Cross menu music for the site.
 // Browsers block sound until the visitor clicks or taps, so it starts on the first interaction.
-// The on/off choice is remembered, and the song carries on from the same spot between pages.
+// The on/off choice and the volume are remembered, and the song carries on from the same spot between pages.
 (function () {
   if (document.documentElement.classList.contains("embed")) return; // shown inside the game page: the game has its own music
   var KEY_OFF = "fnfports-music-off";
   var KEY_TIME = "fnfports-music-time";
-  var VOLUME = 0.35;
+  var KEY_VOL = "fnfports-music-volume";
+
+  var volume = parseFloat(localStorage.getItem(KEY_VOL));
+  if (isNaN(volume)) volume = 0.2;
 
   var audio = new Audio("audio/menu.mp3");
   audio.loop = true;
   audio.preload = "auto";
-  audio.volume = 0;
+
+  // Volume goes through Web Audio, because iPhone Safari ignores audio.volume
+  var ctx = null, gain = null;
+  function setupMixer() {
+    if (ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      ctx = new AC();
+      gain = ctx.createGain();
+      gain.gain.value = 0;
+      ctx.createMediaElementSource(audio).connect(gain);
+      gain.connect(ctx.destination);
+    } catch (e) { ctx = null; gain = null; }
+  }
+  function getLevel() { return gain ? gain.gain.value : audio.volume; }
+  function setLevel(v) {
+    v = Math.max(0, Math.min(1, v));
+    if (gain) gain.gain.value = v; else audio.volume = v;
+  }
+  if (!gain) audio.volume = 0;
 
   var off = localStorage.getItem(KEY_OFF) === "1";
   var started = false;
 
-  var btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "music-btn";
-  btn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt"></span>';
+  var box = document.createElement("div");
+  box.className = "music-box";
+  box.innerHTML =
+    '<button type="button" class="music-btn"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="txt"></span></button>' +
+    '<input type="range" class="music-vol" min="0" max="100" step="1" aria-label="Music volume" title="Music volume">';
+  var btn = box.querySelector(".music-btn");
+  var slider = box.querySelector(".music-vol");
+  slider.value = Math.round(volume * 100);
   var header = document.querySelector(".topbar .wrap");
-  if (header) header.appendChild(btn);
+  if (header) header.appendChild(box);
 
   function render() {
     var playing = started && !audio.paused;
     btn.classList.toggle("on", playing);
+    box.classList.toggle("on", playing);
     btn.querySelector(".txt").textContent = off ? "MUSIC OFF" : (playing ? "MUSIC ON" : "TAP FOR MUSIC");
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
     btn.title = off ? "Turn the menu music on" : "Turn the menu music off";
+    slider.style.setProperty("--fill", slider.value + "%");
   }
 
+  var fading = 0;
   function fadeTo(target, done) {
-    var steps = 0;
+    var id = ++fading, steps = 0;
     var step = function () {
-      // iPhone Safari ignores volume changes, so give up after a short while instead of looping forever
-      if (++steps > 60) { if (done) done(); return; }
-      var v = audio.volume + (target > audio.volume ? 0.03 : -0.05);
-      if ((target > audio.volume && v >= target) || (target <= audio.volume && v <= target)) {
-        audio.volume = Math.max(0, Math.min(1, target));
-        if (done) done();
-        return;
-      }
-      audio.volume = Math.max(0, Math.min(1, v));
+      if (id !== fading) return; // a newer fade took over
+      var cur = getLevel();
+      if (++steps > 90 || Math.abs(cur - target) < 0.02) { setLevel(target); if (done) done(); return; }
+      setLevel(cur + (target - cur) * 0.12);
       requestAnimationFrame(step);
     };
     step();
@@ -49,12 +74,13 @@
 
   function play() {
     if (off) return;
+    setupMixer();
+    if (ctx && ctx.state === "suspended") ctx.resume();
     var t = parseFloat(sessionStorage.getItem(KEY_TIME) || "0");
     if (!started && t > 0) { try { audio.currentTime = t; } catch (e) {} }
     var p = audio.play();
-    if (p && p.then) {
-      p.then(function () { started = true; fadeTo(VOLUME); render(); }).catch(render);
-    } else { started = true; fadeTo(VOLUME); render(); }
+    var ok = function () { started = true; fadeTo(volume); render(); };
+    if (p && p.then) p.then(ok).catch(render); else ok();
   }
 
   function stop() {
@@ -71,11 +97,23 @@
     render();
   });
 
+  slider.addEventListener("input", function () {
+    volume = slider.value / 100;
+    localStorage.setItem(KEY_VOL, String(volume));
+    fading++; // stop any fade so the slider wins straight away
+    if (started && !audio.paused) setLevel(volume);
+    render();
+  });
+  // moving the slider shouldn't count as the "first tap" that starts the music when it is off
+  slider.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+
   // start on the visitor's first click / tap / key press anywhere on the page
   function firstTouch(e) {
-    if (e && e.target && btn.contains(e.target)) return; // the button handles its own clicks
+    if (e && e.target && box.contains(e.target)) return; // the button and slider handle themselves
     document.removeEventListener("pointerdown", firstTouch, true);
     document.removeEventListener("keydown", firstTouch, true);
+    // the mixer can only make sound after a tap: wake it up if the song already started on its own
+    if (ctx && ctx.state === "suspended") ctx.resume();
     if (!started) play();
   }
   document.addEventListener("pointerdown", firstTouch, true);
