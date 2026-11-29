@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday Night Funkin' Mod Ports</title>
+<meta name="description" content="Friday Night Funkin' mods ported to Android and the web: touch controls, cutscenes and all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0716;
+    --panel: #160f2a;
+    --panel-2: #1d1436;
+    --text: #f2ecff;
+    --muted: #a79cc6;
+    --purple: #c24b99;
+    --cyan: #00e5ff;
+    --green: #12fa05;
+    --red: #f9393f;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(194, 75, 153, .28), transparent 60%),
+      radial-gradient(1000px 600px at 110% 10%, rgba(0, 229, 255, .18), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- header ---------- */
+  header { padding: 64px 0 36px; text-align: center; }
+  .arrows { display: flex; justify-content: center; gap: 14px; margin-bottom: 22px; }
+  .arrow {
+    width: 54px; height: 54px; border-radius: 14px;
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 800; color: #0b0716;
+    box-shadow: 0 0 22px currentColor;
+    animation: bop 1s ease-in-out infinite;
+  }
+  .arrow span { color: #0b0716; }
+  .arrow.l { background: var(--purple); color: var(--purple); animation-delay: 0s; }
+  .arrow.d { background: var(--cyan);   color: var(--cyan);   animation-delay: .12s; }
+  .arrow.u { background: var(--green);  color: var(--green);  animation-delay: .24s; }
+  .arrow.r { background: var(--red);    color: var(--red);    animation-delay: .36s; }
+  @keyframes bop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @media (prefers-reduced-motion: reduce) { .arrow { animation: none; } }
+
+  h1 {
+    font-family: Bungee, Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(34px, 6.5vw, 72px);
+    line-height: 1.02;
+    margin: 0;
+    letter-spacing: .5px;
+    background: linear-gradient(90deg, #ff6ad5, #ffd36a 45%, #6af0ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 40px rgba(255, 106, 213, .25);
+  }
+  .tagline { color: var(--muted); font-size: clamp(16px, 2.2vw, 20px); margin: 16px auto 0; max-width: 640px; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+  .chip {
+    font-size: 13px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #ddd2ff;
+  }
+
+  /* ---------- ports ---------- */
+  h2 { font-family: Bungee, Impact, sans-serif; font-weight: 400; font-size: 26px; margin: 34px 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; }
+  .card {
+    position: relative;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border-radius: var(--radius);
+    padding: 26px 24px 24px;
+    border: 1px solid rgba(255,255,255,.08);
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+  .card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+  }
+  .card.indie { --accent-a: #ff9f1c; --accent-b: #6af0ff; }
+  .card.bob   { --accent-a: #ff4d6d; --accent-b: #ffd36a; }
+  .card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .badge {
+    width: 58px; height: 58px; border-radius: 16px; flex: none;
+    display: grid; place-items: center;
+    font-family: Bungee, Impact, sans-serif; font-size: 22px; color: #0b0716;
+    background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+  }
+  .card h3 { margin: 0; font-size: 22px; font-weight: 800; }
+  .by { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+  .card p.desc { color: #d8cff2; margin: 8px 0 16px; }
+  ul.features { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 7px; }
+  ul.features li { display: flex; gap: 10px; align-items: baseline; color: #e7dfff; font-size: 15px; }
+  ul.features li::before { content: "▸"; color: var(--accent-b); }
+  .platforms { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .pf { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; letter-spacing: .3px; }
+  .pf.ok { background: rgba(18,250,5,.12); color: #7dff74; border: 1px solid rgba(18,250,5,.35); }
+  .pf.soon { background: rgba(255,211,106,.1); color: #ffd36a; border: 1px solid rgba(255,211,106,.35); }
+  .pf.beta { background: rgba(0,229,255,.1); color: #6af0ff; border: 1px solid rgba(0,229,255,.35); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 15px; text-decoration: none;
+    padding: 12px 16px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .btn:hover { background: rgba(255,255,255,.12); transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); color: #0b0716; border: none; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.disabled { opacity: .45; pointer-events: none; }
+  .note { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+
+  /* ---------- how to ---------- */
+  .howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .step { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; }
+  .step b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .step span { color: var(--muted); font-size: 14px; }
+
+  footer { margin: 56px 0 0; padding: 26px 0 40px; border-top: 1px solid rgba(255,255,255,.08); color: var(--muted); font-size: 13px; text-align: center; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="arrows" aria-hidden="true">
+        <div class="arrow l"><span>←</span></div>
+        <div class="arrow d"><span>↓</span></div>
+        <div class="arrow u"><span>↑</span></div>
+        <div class="arrow r"><span>→</span></div>
+      </div>
+      <h1>Friday Night Funkin'<br>Mod Ports</h1>
+      <p class="tagline">Your favourite FNF mods, playable on your phone and in your browser: touch controls, cutscenes and mechanics included.</p>
+      <div class="chips">
+        <span class="chip">📱 Android</span>
+        <span class="chip">🌐 Play in browser</span>
+        <span class="chip">👆 Touch hitbox</span>
+        <span class="chip">🎬 Cutscenes</span>
+      </div>
+    </header>
+
+    <main>
+      <h2 id="ports">Ports</h2>
+      <div class="grid">
+
+        <article class="card indie">
+          <div class="card-top">
+            <div class="badge">IC</div>
+            <div>
+              <h3>Indie Cross</h3>
+              <p class="by">Original mod by Team 375</p>
+            </div>
+          </div>
+          <p class="desc">Face Cuphead, Sans and Bendy across three weeks, with every song, cutscene and mechanic.</p>
+          <ul class="features">
+            <li>Full-screen touch hitbox for the notes</li>
+            <li>ATTACK &amp; DODGE buttons for the mechanic songs</li>
+            <li>D-pad for moving the soul in the Sans battle</li>
+            <li>Every cutscene, with a skip button</li>
+          </ul>
+          <div class="platforms">
+            <span class="pf beta">WEB · BETA</span>
+            <span class="pf soon">ANDROID · COMING SOON</span>
+          </div>
+          <div class="buttons">
+            <a class="btn primary" href="https://erthacoolyetlol72.github.io/Indie-Cross-PublicMobile/" target="_blank" rel="noopener">▶ Play in browser</a>
+            <a class="btn disabled" aria-disabled="true">📱 Android APK</a>
+          </div>
+          <p class="note">The first visit downloads about 500 MB, so use Wi‑Fi. Works on PC and iPhone (Safari).</p>
+        </article>
+
+        <article class="card bob">
+          <div class="card-top">
+            <div class="badge">B</div>
+            <div>
+              <h3>Bob's Onslaught</h3>
+              <p class="by">Original mod by the Bob's Onslaught team</p>
+            </div>
+          </div>
+          <p class="desc">Bob, Ron and the whole Onslaught crew, with all their songs on your phone.</p>
+          <ul class="features">
+            <li>Touch hitbox and on-screen pause button</li>
+            <li>Cutscenes play as pictures with sound</li>
+            <li>Works on 32 and 64-bit Android phones</li>
+          </ul>
+          <div class="platforms">
+            <span class="pf ok">ANDROID · AVAILABLE</span>
+          </div>
+          <div class="buttons">
+            <a class="btn primary" href="https://github.com/erthacoolyetlol72/Bob-Test/releases/download/android-final/BOB-debug.apk">⬇ Download APK</a>
+            <a class="btn" href="https://github.com/erthacoolyetlol72/Bob-Test/releases/tag/android-final" target="_blank" rel="noopener">Release page</a>
+          </div>
+        </article>
+
+      </div>
+
+      <h2 id="install">How to install an APK</h2>
+      <div class="howto">
+        <div class="step"><b>1. Download</b><span>Tap <em>Download APK</em> on your Android phone.</span></div>
+        <div class="step"><b>2. Allow it</b><span>Your phone asks to allow installing from this source; allow it once.</span></div>
+        <div class="step"><b>3. Install &amp; play</b><span>Open the file, install, and turn your phone sideways.</span></div>
+        <div class="step"><b>Updating?</b><span>Uninstall the old version first, otherwise the install can fail.</span></div>
+      </div>
+    </main>
+
+    <footer>
+      <p><b>Friday Night Funkin' Mod Ports</b>: unofficial fan ports.</p>
+      <p>Friday Night Funkin' is by ninjamuffin99, PhantomArcade, evilsk8r and Kawai Sprite. Each mod belongs to its original creators; these pages only bring them to new platforms.</p>
+    </footer>
+  </div>
+</body>
+</html>
