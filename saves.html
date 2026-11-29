@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your save · FNF Ports by Astreek</title>
+<meta name="description" content="Move your Indie Cross web save to another device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF PORTS</b><small>BY ASTREEK</small></span></a>
+    <nav class="toplinks">
+      <a href="index.html">HOME</a>
+      <a href="indie-cross.html">INDIE CROSS</a>
+      <a href="bobs-onslaught.html">BOB'S ONSLAUGHT</a>
+      <a href="install.html">INSTALL</a>
+      <a href="achievements.html">ACHIEVEMENTS</a>
+      <a href="faq.html">FAQ</a>
+      <a href="report.html">REPORT</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <img class="bg" src="img/menu-bg.jpg" alt="">
+    <div class="wrap">
+      <div>
+        <span class="label" style="--c:var(--u)">INDIE CROSS · WEB</span>
+        <h1 class="h-xl" style="margin-top:14px;font-size:clamp(40px,6vw,76px)">YOUR SAVE</h1>
+      </div>
+      <img class="sk" src="img/sk-bendy.webp" alt="" style="width:min(240px,28%)">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div>
+        <div class="panel" style="--c:var(--u)">
+          <h3 class="h-md">ON THIS DEVICE</h3>
+          <p id="saveStatus" class="muted" style="margin:0 0 18px">Checking…</p>
+          <div class="btn-row">
+            <button class="btn green" type="button" id="copyCode">COPY SAVE CODE</button>
+            <button class="btn ghost" type="button" id="downloadCode">DOWNLOAD FILE</button>
+          </div>
+          <div class="copied" id="copyMsg" role="status" style="margin-top:12px"></div>
+        </div>
+
+        <div class="panel" style="--c:var(--d)">
+          <h3 class="h-md">LOAD A SAVE</h3>
+          <form class="form" id="loadForm">
+            <label>PASTE A SAVE CODE
+              <textarea class="log" id="codeIn" placeholder="ICSAVE1:..." required></textarea>
+            </label>
+            <div class="btn-row">
+              <button class="btn" type="submit" style="--c:var(--d)">LOAD SAVE</button>
+              <label class="btn ghost" style="cursor:pointer">LOAD FILE<input type="file" id="fileIn" accept=".txt,text/plain" hidden></label>
+            </div>
+            <div class="copied" id="loadMsg" role="status"></div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="--c:var(--gold)">
+          <h3 class="h-md">HOW SAVING WORKS</h3>
+          <ul class="list" style="--c:var(--gold)">
+            <li>Your progress saves by itself in the browser you play in: unlocked songs, scores, achievements and settings.</li>
+            <li>To play on another phone or computer, press <b>Copy save code</b> here, send the code to yourself, and paste it into <b>Load a save</b> on the other device.</li>
+            <li>Keep a copy of your code. Clearing your browser data deletes the save, and iPhone Safari can clear it if you don't visit for a few weeks (adding the game to your Home Screen helps).</li>
+            <li>Close the game before loading a save, then start it again.</li>
+          </ul>
+        </div>
+        <div class="panel" style="--c:var(--purple)">
+          <h3 class="h-md">ANDROID APP</h3>
+          <p class="muted" style="margin:0">The Android app keeps its own save on the phone. This page only moves saves between browsers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var PREFIX = "ICSAVE1:";
+  function isGameKey(k) { return k.indexOf("indiecross") === 0 || k === "/IndieCross-Port/:flixel"; }
+
+  function collect() {
+    var data = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (isGameKey(k)) data[k] = localStorage.getItem(k);
+    }
+    return data;
+  }
+  function encode(obj) { return PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+  function decode(code) {
+    code = code.trim();
+    if (code.indexOf(PREFIX) !== 0) throw new Error("not a save code");
+    var obj = JSON.parse(decodeURIComponent(escape(atob(code.slice(PREFIX.length)))));
+    if (!obj || typeof obj !== "object") throw new Error("bad save");
+    return obj;
+  }
+
+  var data = collect();
+  var hasSave = !!data["indiecross:save"];
+  var st = document.getElementById("saveStatus");
+  if (hasSave) {
+    var ach = null; try { ach = JSON.parse(data["indiecross-achievements"] || "null"); } catch (e) {}
+    st.textContent = "There's a save on this device" + (ach ? " (" + ach.unlocked.length + " / " + ach.total + " achievements)" : "") + ".";
+  } else {
+    st.textContent = "No save on this device yet. Play Indie Cross here first, or load a save below.";
+    document.getElementById("copyCode").disabled = true;
+    document.getElementById("downloadCode").disabled = true;
+  }
+
+  var copyMsg = document.getElementById("copyMsg");
+  document.getElementById("copyCode").addEventListener("click", function () {
+    var code = encode(collect());
+    var done = function () { copyMsg.textContent = "SAVE CODE COPIED. PASTE IT ON YOUR OTHER DEVICE."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { prompt("Copy your save code:", code); });
+    else prompt("Copy your save code:", code);
+  });
+  document.getElementById("downloadCode").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([encode(collect())], { type: "text/plain" }));
+    a.download = "indie-cross-save.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  var loadMsg = document.getElementById("loadMsg");
+  function load(code) {
+    var obj;
+    try { obj = decode(code); } catch (e) {
+      loadMsg.style.color = "var(--r)"; loadMsg.textContent = "THAT ISN'T A VALID SAVE CODE."; return;
+    }
+    var keys = Object.keys(obj).filter(isGameKey);
+    if (!keys.length) { loadMsg.style.color = "var(--r)"; loadMsg.textContent = "THAT SAVE IS EMPTY."; return; }
+    if (hasSave && !confirm("This replaces the save on this device. Continue?")) return;
+    Object.keys(collect()).forEach(function (k) { localStorage.removeItem(k); });
+    keys.forEach(function (k) { localStorage.setItem(k, obj[k]); });
+    loadMsg.style.color = "var(--u)";
+    loadMsg.textContent = "SAVE LOADED. START THE GAME TO CONTINUE.";
+    hasSave = true;
+  }
+  document.getElementById("loadForm").addEventListener("submit", function (e) {
+    e.preventDefault(); load(document.getElementById("codeIn").value);
+  });
+  document.getElementById("fileIn").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    f.text().then(function (t) { document.getElementById("codeIn").value = t.trim(); load(t); });
+  });
+})();
+</script>
+
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF PORTS</b><small>BY ASTREEK</small></span></a>
+      <p>Unofficial fan ports. Every mod belongs to its original team.</p>
+    </div>
+    <nav><a href="index.html">Home</a><a href="indie-cross.html">Indie Cross</a><a href="bobs-onslaught.html">Bob's Onslaught</a><a href="install.html">Install</a><a href="report.html">Report a problem</a></nav>
+  </div>
+</footer>
+<a class="peek" href="report.html" aria-label="Report a problem"><span>FOUND A BUG?</span><img src="img/bendy-cutout.png" alt=""></a>
+<script src="music.js"></script>
+</body>
+</html>
