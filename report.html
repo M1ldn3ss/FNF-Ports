@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a problem · FNF Mod Ports</title>
+<meta name="description" content="Report a crash or bug in one of the FNF mod ports and send the error log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF MOD PORTS</b><small>ANDROID · WEB</small></span></a>
+    <nav class="toplinks">
+      <a href="index.html">HOME</a>
+      <a href="indie-cross.html">INDIE CROSS</a>
+      <a href="bobs-onslaught.html">BOB'S ONSLAUGHT</a>
+      <a href="install.html">INSTALL</a>
+      <a href="faq.html">FAQ</a>
+      <a href="report.html" aria-current="page">REPORT</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div>
+        <span class="label" style="--c:var(--r)">SOMETHING BROKE?</span>
+        <h1 class="h-xl" style="margin-top:14px;font-size:clamp(40px,6vw,76px)">REPORT A<br>PROBLEM</h1>
+      </div>
+      <img class="sk" src="img/sk-bendy.webp" alt="" style="width:min(260px,30%)">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <form class="form" id="report">
+        <div class="row">
+          <label>WHICH PORT
+            <select name="port" required>
+              <option value="Indie Cross (web)">Indie Cross · web</option>
+              <option value="Indie Cross (Android)">Indie Cross · Android</option>
+              <option value="Bob's Onslaught (Android)">Bob's Onslaught · Android</option>
+            </select>
+          </label>
+          <label>DEVICE
+            <input name="device" placeholder="e.g. iPhone 15, Safari / Galaxy A52" required>
+          </label>
+        </div>
+        <div class="row">
+          <label>WHAT KIND OF PROBLEM
+            <select name="kind">
+              <option>Crash</option>
+              <option>Song or week won't load</option>
+              <option>Notes or buttons don't respond</option>
+              <option>Picture or sound looks wrong</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <label>SONG OR MENU
+            <input name="where" placeholder="e.g. Ritual, Freeplay, a cutscene">
+          </label>
+        </div>
+        <label>WHAT HAPPENED
+          <textarea name="what" placeholder="What did you do, and what went wrong?" required></textarea>
+        </label>
+        <label>ERROR MESSAGE / LOG
+          <textarea class="log" name="log" placeholder="Paste the error text here (see the steps on the right)"></textarea>
+          <span class="hint">Long logs are fine. If you only have a screenshot, leave this empty and add the screenshot on the next page.</span>
+        </label>
+        <div class="btn-row">
+          <button class="btn" type="submit" style="--c:var(--r)">SEND REPORT →</button>
+          <button class="btn ghost" type="button" id="copy">COPY REPORT</button>
+        </div>
+        <div class="copied" id="status" role="status"></div>
+      </form>
+
+      <div>
+        <div class="panel" style="--c:var(--d)">
+          <h3 class="h-md">GETTING THE LOG</h3>
+          <ul class="list">
+            <li><b>Crash:</b> the game shows an "Error!" box before it closes. Screenshot it, or copy its text.</li>
+            <li><b>Web on PC:</b> press F12, open the Console tab and copy the red lines.</li>
+            <li><b>iPhone:</b> screenshot the error box or the frozen screen.</li>
+            <li>No error at all? Just describe what happened.</li>
+          </ul>
+        </div>
+        <div class="panel" style="--c:var(--gold)">
+          <h3 class="h-md">WHAT HAPPENS NEXT</h3>
+          <ul class="list" style="--c:var(--gold)">
+            <li><b>Send report</b> opens GitHub with your report already filled in. Drag screenshots into the box, then press <b>Create</b>. You need a free GitHub account.</li>
+            <li>No GitHub account? Press <b>Copy report</b> and send the text to me wherever you found this site.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="index.html"><span class="notes"><i></i><i></i><i></i><i></i></span><span><b>FNF MOD PORTS</b></span></a>
+      <p>Unofficial fan ports. Every mod belongs to its original team.</p>
+    </div>
+    <nav><a href="index.html">Home</a><a href="indie-cross.html">Indie Cross</a><a href="bobs-onslaught.html">Bob's Onslaught</a><a href="install.html">Install</a><a href="faq.html">FAQ</a></nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = "https://github.com/erthacoolyetlol72/Friday-Night-Funkin-Port-Site/issues/new";
+  var form = document.getElementById("report");
+  var status = document.getElementById("status");
+
+  function build() {
+    var f = new FormData(form);
+    var log = (f.get("log") || "").trim();
+    var body =
+      "**Port:** " + f.get("port") + "\n" +
+      "**Device:** " + f.get("device") + "\n" +
+      "**Problem:** " + f.get("kind") + "\n" +
+      "**Song / menu:** " + (f.get("where") || "-") + "\n" +
+      "**Browser info:** " + navigator.userAgent + "\n\n" +
+      "### What happened\n" + f.get("what") + "\n\n" +
+      "### Error / log\n" + (log ? "```\n" + log + "\n```" : "_(none pasted, see screenshots below)_") + "\n";
+    var title = "[" + f.get("port") + "] " + f.get("kind") + (f.get("where") ? " in " + f.get("where") : "");
+    return { title: title, body: body, log: log };
+  }
+
+  function copy(text) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text);
+    var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand("copy"); t.remove(); return Promise.resolve();
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var r = build();
+    var body = r.body;
+    // Browsers and GitHub cut off very long links: keep the link short and put the full report on the clipboard.
+    if (encodeURIComponent(body).length > 6000) {
+      body = body.replace(r.log, r.log.slice(0, 1500) + "\n... (log cut off: paste the full report from your clipboard below)");
+      copy(r.body);
+      status.textContent = "THE LOG IS LONG: THE FULL REPORT IS COPIED, PASTE IT ON GITHUB.";
+    }
+    window.open(REPO + "?title=" + encodeURIComponent(r.title) + "&body=" + encodeURIComponent(body), "_blank", "noopener");
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    if (!form.reportValidity()) return;
+    var r = build();
+    copy(r.title + "\n\n" + r.body).then(function () { status.textContent = "REPORT COPIED."; });
+  });
+})();
+</script>
+</body>
+</html>
