@@ -2,6 +2,7 @@
 // Browsers block sound until the visitor clicks or taps, so it starts on the first interaction.
 // The on/off choice is remembered, and the song carries on from the same spot between pages.
 (function () {
+  if (document.documentElement.classList.contains("embed")) return; // shown inside the game page: the game has its own music
   var KEY_OFF = "fnfports-music-off";
   var KEY_TIME = "fnfports-music-time";
   var VOLUME = 0.35;

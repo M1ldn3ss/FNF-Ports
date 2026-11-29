@@ -18,6 +18,13 @@
   .playbar .title { font-family: var(--head); color: #fff; font-size: 16px; letter-spacing: 1.5px; margin-right: auto; border: 0; padding: 0; }
   .playbar .saved { color: var(--u); border-color: color-mix(in srgb, var(--u) 45%, transparent); }
   #game { flex: 1; width: 100%; border: 0; display: block; background: #000; }
+  .sidepanel { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); display: flex; justify-content: flex-end; }
+  .sidepanel[hidden] { display: none; }
+  .sidepanel-box { width: min(760px, 100%); height: 100%; background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(0,0,0,.6); animation: slidein .2s ease-out; }
+  .sidepanel-close { flex: none; align-self: stretch; font-family: var(--mono); font-size: 14px; letter-spacing: 1.5px; color: #fff; background: var(--bg-2); border: 0; border-bottom: 1px solid var(--line); padding: 12px; cursor: pointer; text-align: left; }
+  .sidepanel-close:hover { color: var(--gold); }
+  .sidepanel iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+  @keyframes slidein { from { transform: translateX(40px); opacity: 0; } }
   /* phones held sideways: give the game the whole screen */
   @media (orientation: landscape) and (max-height: 500px) { .playbar { padding: 3px 8px; } .playbar .title { display: none; } }
 </style>
@@ -25,13 +32,40 @@
 <body>
 <div class="playbar">
   <a class="title" href="index.html">INDIE CROSS</a>
-  <a class="saved" href="saves.html" title="Your progress is saved in this browser. Move it to another device here.">SAVES</a>
-  <a href="achievements.html">ACHIEVEMENTS</a>
+  <a class="saved" href="saves.html" data-panel title="Your progress is saved in this browser. Move it to another device here.">SAVES</a>
+  <a href="achievements.html" data-panel>ACHIEVEMENTS</a>
   <button type="button" id="fs">FULLSCREEN</button>
   <a href="index.html">✕ EXIT</a>
 </div>
 <iframe id="game" src="https://erthacoolyetlol72.github.io/IndieCross-Port/" title="Indie Cross"
   allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+<!-- Saves / Achievements open in this panel over the game, so the game keeps running -->
+<div class="sidepanel" id="sidepanel" hidden>
+  <div class="sidepanel-box">
+    <button type="button" class="sidepanel-close" id="panelClose">✕ BACK TO GAME</button>
+    <iframe id="panelFrame" title="Panel"></iframe>
+  </div>
+</div>
+<script>
+  var panel = document.getElementById("sidepanel");
+  var panelFrame = document.getElementById("panelFrame");
+  document.querySelectorAll("[data-panel]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      // reload each time so the achievements / save shown are up to date
+      panelFrame.src = a.getAttribute("href") + "?embed=1&t=" + Date.now();
+      panel.hidden = false;
+    });
+  });
+  function closePanel() {
+    panel.hidden = true;
+    panelFrame.src = "about:blank";
+    try { document.getElementById("game").contentWindow.focus(); } catch (e) {}
+  }
+  document.getElementById("panelClose").addEventListener("click", closePanel);
+  panel.addEventListener("click", function (e) { if (e.target === panel) closePanel(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) closePanel(); });
+</script>
 <script>
   var game = document.getElementById("game");
   // keyboard goes straight to the game
