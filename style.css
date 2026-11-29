@@ -289,3 +289,4 @@ footer nav a:hover { color: #fff; }
 .ach.on img { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 60%, transparent)); }
 .ach.on h3 { color: #fff; } .ach.on p { color: var(--muted); } .ach.on .state { color: var(--c); }
 @media (max-width: 600px) { .ach-progress { flex-direction: column; align-items: stretch; } .ach { grid-template-columns: 52px 1fr; } .ach img { width: 52px; height: 52px; } .ach .state { grid-column: 2; } }
+@media (max-width: 1180px) and (min-width: 821px) { .toplinks a { font-size: 12px; padding: 8px 9px; } .toplinks a::after { left: 9px; right: 9px; } .brand small { display: none; } }
