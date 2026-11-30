@@ -141,23 +141,65 @@
   render();
 })();
 
-// The little Bendy in the corner: 1 time in 10, tapping him plays his cutout sound from the mod.
+// The little Bendy in the corner: hovering over him has a 1 in 10 chance of his cutout sound from the mod.
+// Clicking him just opens the report page. Phones can't hover: the first tap is the "hover", a second tap opens it.
 (function () {
   var peek = document.querySelector(".peek");
   if (!peek) return;
   var sound = new Audio("audio/cutout.mp3");
   sound.preload = "auto";
-  peek.addEventListener("click", function (e) {
-    if (Math.random() >= 0.1) return; // normal click: go to the report page
-    e.preventDefault();
-    var href = peek.getAttribute("href");
+  var touchArmed = false;
+
+  function maybeBoo() {
+    if (Math.random() >= 0.1) return;
     peek.classList.add("boo");
     try { sound.currentTime = 0; } catch (err) {}
-    var go = function () { location.href = href; };
-    var p = sound.play();
-    // let the sound finish, then carry on to the report page
-    sound.onended = go;
-    setTimeout(go, 2500);
-    if (p && p.catch) p.catch(go);
+    var p = sound.play(); // browsers only allow it after the visitor has tapped / clicked the page once
+    if (p && p.catch) p.catch(function () {});
+    setTimeout(function () { peek.classList.remove("boo"); }, 1400);
+  }
+
+  peek.addEventListener("mouseenter", maybeBoo);
+  peek.addEventListener("touchstart", function (e) {
+    if (touchArmed) return; // second tap: let it open the page
+    touchArmed = true;
+    e.preventDefault();
+    peek.classList.add("peeked");
+    maybeBoo();
+    setTimeout(function () { touchArmed = false; peek.classList.remove("peeked"); }, 4000);
+  }, { passive: false });
+})();
+
+// "New port!" announcements: the newest one the visitor hasn't closed slides in at the top of every page.
+// To announce a new mod, add a line at the top of the list.
+(function () {
+  var NEWS = [
+    { id: "ourple-guy-2026-11-30", text: "NEW PORT: Vs Ourple Guy is out for Android (experimental)!", link: "ourple-guy.html", button: "SEE IT" }
+  ];
+  if (document.documentElement.classList.contains("embed")) return;
+  var KEY = "fnfports-news-seen";
+  var seen = {};
+  try { seen = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  var item = null;
+  for (var i = 0; i < NEWS.length; i++) if (!seen[NEWS[i].id]) { item = NEWS[i]; break; }
+  if (!item) return;
+  // already on that page: count it as seen
+  if (location.pathname.split("/").pop() === item.link) { seen[item.id] = 1; localStorage.setItem(KEY, JSON.stringify(seen)); return; }
+
+  var bar = document.createElement("div");
+  bar.className = "news";
+  bar.setAttribute("role", "status");
+  bar.innerHTML = '<span class="news-tag">NEW</span><span class="news-text"></span>' +
+    '<a class="news-go"></a><button type="button" class="news-x" aria-label="Close">✕</button>';
+  bar.querySelector(".news-text").textContent = item.text.replace(/^NEW PORT:\s*/, "");
+  var go = bar.querySelector(".news-go");
+  go.textContent = item.button || "SEE IT";
+  go.href = item.link;
+  function done() { seen[item.id] = 1; localStorage.setItem(KEY, JSON.stringify(seen)); }
+  go.addEventListener("click", done);
+  bar.querySelector(".news-x").addEventListener("click", function () {
+    done(); bar.classList.remove("show"); setTimeout(function () { bar.remove(); }, 400);
   });
+  document.body.appendChild(bar);
+  setTimeout(function () { bar.classList.add("show"); }, 600);
 })();
