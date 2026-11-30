@@ -337,7 +337,7 @@ html.embed .wrap { padding: 0 20px; }
 @media (max-width: 820px) { .news { top: 96px; } .news-text { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .news-tag { animation: none; } }
 
-.port.afton { --c: var(--u); } .port.doki { --c: var(--pink); } .port.mario { --c: var(--r); }
+.port.afton { --c: var(--u); } .port.mario { --c: var(--r); }
 
 /* character art next to a mod's title (transparent picture, no card frame) */
 .port-hero .side-art.has-char img.card.char { width: auto; max-width: min(340px, 90%); max-height: 460px; transform: rotate(0); margin: 0 auto; position: relative; z-index: 1;
