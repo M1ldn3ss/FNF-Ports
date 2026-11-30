@@ -131,3 +131,24 @@
   if (!off && sessionStorage.getItem(KEY_TIME)) play();
   render();
 })();
+
+// The little Bendy in the corner: 1 time in 10, tapping him plays his cutout sound from the mod.
+(function () {
+  var peek = document.querySelector(".peek");
+  if (!peek) return;
+  var sound = new Audio("audio/cutout.mp3");
+  sound.preload = "auto";
+  peek.addEventListener("click", function (e) {
+    if (Math.random() >= 0.1) return; // normal click: go to the report page
+    e.preventDefault();
+    var href = peek.getAttribute("href");
+    peek.classList.add("boo");
+    try { sound.currentTime = 0; } catch (err) {}
+    var go = function () { location.href = href; };
+    var p = sound.play();
+    // let the sound finish, then carry on to the report page
+    sound.onended = go;
+    setTimeout(go, 2500);
+    if (p && p.catch) p.catch(go);
+  });
+})();

@@ -313,3 +313,5 @@ html.embed .wrap { padding: 0 20px; }
 .music-vol::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; }
 .music-vol:focus-visible { outline: 2px solid var(--d); outline-offset: 4px; }
 @media (max-width: 600px) { .music-vol { width: 56px; } .music-btn .txt { display: none; } }
+.peek.boo { transform: translateY(0) rotate(-8deg) scale(1.08); }
+.peek.boo span { opacity: 1; transform: none; }
