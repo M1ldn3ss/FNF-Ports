@@ -359,11 +359,11 @@ html.embed .wrap { padding: 0 20px; }
 .peek.angry span::after { border-left-color: #c0161b; }
 .peek.angry img { animation: peek-shake .12s linear infinite; }
 @keyframes peek-shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-3px) rotate(-3deg) } 75% { transform: translateX(3px) rotate(3deg) } }
-.bendy-scare { position: fixed; inset: 0; z-index: 9999; background: #fff; display: flex; align-items: center; justify-content: center; animation: scare-shake .07s linear infinite; }
-.bendy-scare-anim { height: 118vh; aspect-ratio: 521 / 714; background: url(img/bendy-scare.webp) 0 0 / 1700% 100% no-repeat; animation: scare-frames .71s steps(16) forwards; }
+.bendy-scare { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; background: transparent; }
+.bendy-scare-anim { position: absolute; left: 0; top: 42%; height: 170vh; aspect-ratio: 521 / 714; background: url(img/bendy-scare.webp) 0 0 / 1700% 100% no-repeat; transform: translate(-100vw, -50%); animation: scare-in .22s ease-out forwards, scare-frames .71s steps(16) forwards, scare-shake .07s linear .22s infinite; }
+@keyframes scare-in { to { transform: translate(-8%, -50%); } }
 @keyframes scare-frames { to { background-position: 100% 0; } }
-@keyframes scare-shake { 0%,100% { transform: translate(0,0) } 25% { transform: translate(-14px,9px) } 50% { transform: translate(11px,-12px) } 75% { transform: translate(-8px,-6px) } }
-html.scared body > *:not(.bendy-scare) { filter: invert(1) blur(2px); }
+@keyframes scare-shake { 0%,100% { transform: translate(-8%, -50%) } 25% { transform: translate(calc(-8% - 14px), calc(-50% + 9px)) } 50% { transform: translate(calc(-8% + 11px), calc(-50% - 12px)) } 75% { transform: translate(calc(-8% - 8px), calc(-50% - 6px)) } }
 html.crashed, html.crashed body { background: #000; margin: 0; height: 100%; cursor: default; }
 .site-crash { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: #000; color: #ddd; font-family: Consolas, "Courier New", monospace; }
 .site-crash-box { max-width: 560px; animation: crash-in .25s steps(3) both; }
@@ -374,4 +374,4 @@ html.crashed, html.crashed body { background: #000; margin: 0; height: 100%; cur
 .site-crash-small { color: #888; font-size: 14px; }
 .site-crash button { margin-top: 22px; font: inherit; font-size: 15px; letter-spacing: 1px; padding: 10px 18px; background: #f2c14e; color: #000; border: 0; cursor: pointer; }
 @keyframes crash-in { from { opacity: 0; transform: translateY(8px) } }
-@media (prefers-reduced-motion: reduce) { .bendy-scare { animation: none; } }
+

@@ -200,8 +200,11 @@
     box.className = "bendy-scare";
     box.innerHTML = '<div class="bendy-scare-anim"></div>';
     document.body.appendChild(box);
-    document.documentElement.classList.add("scared");
-    setTimeout(crash, 1600);
+    // the site crashes the moment his animation reaches its last frame
+    var done = false;
+    function end() { if (!done) { done = true; crash(); } }
+    box.firstChild.addEventListener("animationend", function (e) { if (e.animationName === "scare-frames") end(); });
+    setTimeout(end, 1500); // backup if the animation event never comes
   }
 
   // the site "crashes": everything is gone, only a broken page with a reload button is left
