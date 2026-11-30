@@ -8,16 +8,18 @@
   var KEY_VOL = "fnfports-music-volume";
 
   var volume = parseFloat(localStorage.getItem(KEY_VOL));
-  if (isNaN(volume)) volume = 0.2;
+  if (isNaN(volume)) volume = 0.35;
 
   var audio = new Audio("audio/menu.mp3");
   audio.loop = true;
   audio.preload = "auto";
 
-  // Volume goes through Web Audio, because iPhone Safari ignores audio.volume
+  // iPhones / iPads ignore audio.volume, so only there the volume goes through Web Audio.
+  // Everywhere else the plain volume is used (the mixer can stay muted on some browsers).
+  var IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var ctx = null, gain = null;
   function setupMixer() {
-    if (ctx) return;
+    if (ctx || !IOS) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
@@ -118,6 +120,13 @@
   }
   document.addEventListener("pointerdown", firstTouch, true);
   document.addEventListener("keydown", firstTouch, true);
+  // iPhone only unlocks sound on some kinds of tap: keep waking the mixer on every tap / click until it runs
+  ["touchend", "click", "pointerup", "keydown"].forEach(function (type) {
+    document.addEventListener(type, function () {
+      if (ctx && ctx.state !== "running") ctx.resume();
+      if (!started && !off) play();
+    }, true);
+  });
 
   // keep the position so the next page carries on where this one left off
   function saveTime() { if (started) sessionStorage.setItem(KEY_TIME, String(audio.currentTime)); }
