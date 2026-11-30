@@ -144,26 +144,16 @@
 
 // The little Bendy in the corner: hovering over him has a 1 in 10 chance of his cutout sound from the mod.
 // Clicking him just opens the report page. Phones can't hover: the first tap is the "hover", a second tap opens it.
-// Annoy him too much (lots of hovers in a short time) and he warns you, then jumpscares you and "crashes" the site.
+// Annoy him too much (lots of hovers in a short time) and he jumpscares you and "crashes" the site.
 (function () {
   var peek = document.querySelector(".peek");
   if (!peek) return;
   var sound = new Audio("audio/cutout.mp3");
   sound.preload = "auto";
   var touchArmed = false;
-  var label = peek.querySelector("span");
-  var normalText = label ? label.textContent : "";
   var pokes = [];          // times of recent hovers
-  var WINDOW = 20000, WARN1 = 5, WARN2 = 8, LIMIT = 11;
-  var scared = false, labelTimer = 0;
-
-  function say(text) {
-    if (!label) return;
-    label.textContent = text;
-    peek.classList.add("angry");
-    clearTimeout(labelTimer);
-    labelTimer = setTimeout(function () { label.textContent = normalText; peek.classList.remove("angry"); }, 2500);
-  }
+  var WINDOW = 20000, LIMIT = 11;
+  var scared = false;
 
   function play(a) {
     try { a.currentTime = 0; } catch (err) {}
@@ -185,8 +175,6 @@
     pokes.push(now);
     while (pokes.length && now - pokes[0] > WINDOW) pokes.shift();
     if (pokes.length >= LIMIT) return jumpscare();
-    if (pokes.length >= WARN2) say("I'M WARNING YOU.");
-    else if (pokes.length >= WARN1) say("STOP IT.");
     maybeBoo();
   }
 
