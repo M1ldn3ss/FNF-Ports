@@ -338,3 +338,12 @@ html.embed .wrap { padding: 0 20px; }
 @media (prefers-reduced-motion: reduce) { .news-tag { animation: none; } }
 
 .port.afton { --c: var(--u); } .port.doki { --c: var(--pink); } .port.mario { --c: var(--r); }
+
+/* character art next to a mod's title (transparent picture, no card frame) */
+.port-hero .side-art.has-char img.card.char { width: auto; max-width: min(340px, 90%); max-height: 460px; transform: rotate(0); margin: 0 auto; position: relative; z-index: 1;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.65)); animation: charbob 3.2s ease-in-out infinite; }
+.port-hero .side-art.has-char { display: flex; align-items: center; justify-content: center; min-height: 380px; }
+.port-hero .side-art.has-char img.ring { left: 50%; top: 50%; width: min(420px, 95%); transform: translate(-50%, -50%); animation: spinc 20s linear infinite; }
+@keyframes spinc { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes charbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .port-hero .side-art.has-char img.card.char, .port-hero .side-art img.ring { animation: none; } }
