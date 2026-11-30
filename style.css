@@ -353,3 +353,25 @@ html.embed .wrap { padding: 0 20px; }
   background: #5865F2; padding: 8px 12px 7px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: filter .15s ease; }
 .discord-btn:hover { filter: brightness(1.15); }
 @media (max-width: 820px) { .discord-btn { position: absolute; top: 46px; right: 18px; margin: 0; padding: 5px 9px 4px; font-size: 11px; } }
+
+/* Bendy pal: annoyed, then the jumpscare and the fake crash */
+.peek.angry span { opacity: 1; transform: none; background: #c0161b; color: #fff; }
+.peek.angry span::after { border-left-color: #c0161b; }
+.peek.angry img { animation: peek-shake .12s linear infinite; }
+@keyframes peek-shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-3px) rotate(-3deg) } 75% { transform: translateX(3px) rotate(3deg) } }
+.bendy-scare { position: fixed; inset: 0; z-index: 9999; background: #fff; display: flex; align-items: center; justify-content: center; animation: scare-shake .07s linear infinite; }
+.bendy-scare-anim { height: 118vh; aspect-ratio: 521 / 714; background: url(img/bendy-scare.webp) 0 0 / 1700% 100% no-repeat; animation: scare-frames .71s steps(16) forwards; }
+@keyframes scare-frames { to { background-position: 100% 0; } }
+@keyframes scare-shake { 0%,100% { transform: translate(0,0) } 25% { transform: translate(-14px,9px) } 50% { transform: translate(11px,-12px) } 75% { transform: translate(-8px,-6px) } }
+html.scared body > *:not(.bendy-scare) { filter: invert(1) blur(2px); }
+html.crashed, html.crashed body { background: #000; margin: 0; height: 100%; cursor: default; }
+.site-crash { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: #000; color: #ddd; font-family: Consolas, "Courier New", monospace; }
+.site-crash-box { max-width: 560px; animation: crash-in .25s steps(3) both; }
+.site-crash-face { font-size: 96px; line-height: 1; color: #f2c14e; margin-bottom: 24px; }
+.site-crash h1 { font-size: 26px; letter-spacing: 2px; margin: 0 0 14px; color: #fff; }
+.site-crash p { margin: 0 0 10px; }
+.site-crash b { color: #ff4a4a; }
+.site-crash-small { color: #888; font-size: 14px; }
+.site-crash button { margin-top: 22px; font: inherit; font-size: 15px; letter-spacing: 1px; padding: 10px 18px; background: #f2c14e; color: #000; border: 0; cursor: pointer; }
+@keyframes crash-in { from { opacity: 0; transform: translateY(8px) } }
+@media (prefers-reduced-motion: reduce) { .bendy-scare { animation: none; } }

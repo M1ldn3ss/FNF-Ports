@@ -133,6 +133,7 @@
   window.addEventListener("pagehide", saveTime);
   setInterval(saveTime, 1000);
 
+  window.addEventListener("fnfports-silence", function () { audio.pause(); });
   audio.addEventListener("play", render);
   audio.addEventListener("pause", render);
 
@@ -143,29 +144,86 @@
 
 // The little Bendy in the corner: hovering over him has a 1 in 10 chance of his cutout sound from the mod.
 // Clicking him just opens the report page. Phones can't hover: the first tap is the "hover", a second tap opens it.
+// Annoy him too much (lots of hovers in a short time) and he warns you, then jumpscares you and "crashes" the site.
 (function () {
   var peek = document.querySelector(".peek");
   if (!peek) return;
   var sound = new Audio("audio/cutout.mp3");
   sound.preload = "auto";
   var touchArmed = false;
+  var label = peek.querySelector("span");
+  var normalText = label ? label.textContent : "";
+  var pokes = [];          // times of recent hovers
+  var WINDOW = 20000, WARN1 = 5, WARN2 = 8, LIMIT = 11;
+  var scared = false, labelTimer = 0;
+
+  function say(text) {
+    if (!label) return;
+    label.textContent = text;
+    peek.classList.add("angry");
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(function () { label.textContent = normalText; peek.classList.remove("angry"); }, 2500);
+  }
+
+  function play(a) {
+    try { a.currentTime = 0; } catch (err) {}
+    var p = a.play(); // browsers only allow it after the visitor has tapped / clicked the page once
+    if (p && p.catch) p.catch(function () {});
+  }
 
   function maybeBoo() {
     if (Math.random() >= 0.1) return;
     peek.classList.add("boo");
-    try { sound.currentTime = 0; } catch (err) {}
-    var p = sound.play(); // browsers only allow it after the visitor has tapped / clicked the page once
-    if (p && p.catch) p.catch(function () {});
+    play(sound);
     setTimeout(function () { peek.classList.remove("boo"); }, 1400);
   }
 
-  peek.addEventListener("mouseenter", maybeBoo);
+  function poke() {
+    if (scared) return;
+    if (!poke.loaded) { poke.loaded = 1; new Image().src = "img/bendy-scare.webp"; new Audio("audio/bendy-scare.mp3").preload = "auto"; }
+    var now = Date.now();
+    pokes.push(now);
+    while (pokes.length && now - pokes[0] > WINDOW) pokes.shift();
+    if (pokes.length >= LIMIT) return jumpscare();
+    if (pokes.length >= WARN2) say("I'M WARNING YOU.");
+    else if (pokes.length >= WARN1) say("STOP IT.");
+    maybeBoo();
+  }
+
+  function jumpscare() {
+    scared = true;
+    var scream = new Audio("audio/bendy-scare.mp3");
+    scream.volume = 1;
+    play(scream);
+    window.dispatchEvent(new Event("fnfports-silence"));
+    var box = document.createElement("div");
+    box.className = "bendy-scare";
+    box.innerHTML = '<div class="bendy-scare-anim"></div>';
+    document.body.appendChild(box);
+    document.documentElement.classList.add("scared");
+    setTimeout(crash, 1600);
+  }
+
+  // the site "crashes": everything is gone, only a broken page with a reload button is left
+  function crash() {
+    document.body.innerHTML = '<div class="site-crash"><div class="site-crash-box">' +
+      '<div class="site-crash-face">:(</div>' +
+      '<h1>FNF PORTS STOPPED WORKING</h1>' +
+      '<p>Error 666: <b>BENDY_WAS_ANNOYED</b></p>' +
+      '<p class="site-crash-small">You poked him one too many times. He took the whole site with him.</p>' +
+      '<button type="button">RELOAD THE PAGE</button></div></div>';
+    document.documentElement.className = "crashed";
+    document.title = "Not responding";
+    document.body.querySelector("button").addEventListener("click", function () { location.reload(); });
+  }
+
+  peek.addEventListener("mouseenter", poke);
   peek.addEventListener("touchstart", function (e) {
     if (touchArmed) return; // second tap: let it open the page
     touchArmed = true;
     e.preventDefault();
     peek.classList.add("peeked");
-    maybeBoo();
+    poke();
     setTimeout(function () { touchArmed = false; peek.classList.remove("peeked"); }, 4000);
   }, { passive: false });
 })();
