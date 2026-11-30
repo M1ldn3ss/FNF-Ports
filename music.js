@@ -174,7 +174,7 @@
 // To announce a new mod, add a line at the top of the list.
 (function () {
   var NEWS = [
-    { id: "two-ports-2026-11-30", text: "NEW PORTS: Vs Afton and Mario's Madness are out for Android (experimental)!", link: "index.html#ports", button: "SEE THEM" },
+    { id: "afton-2026-11-30", text: "NEW PORT: Vs Afton is out for Android (experimental)!", link: "vs-afton.html", button: "SEE IT" },
     { id: "ourple-guy-2026-11-30", text: "NEW PORT: Vs Ourple Guy is out for Android (experimental)!", link: "ourple-guy.html", button: "SEE IT" }
   ];
   if (document.documentElement.classList.contains("embed")) return;
