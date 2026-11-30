@@ -347,3 +347,9 @@ html.embed .wrap { padding: 0 20px; }
 @keyframes spinc { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes charbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .port-hero .side-art.has-char img.card.char, .port-hero .side-art img.ring { animation: none; } }
+
+/* Discord button in the top bar */
+.discord-btn { flex: none; margin-left: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 1.5px; color: #fff; text-decoration: none;
+  background: #5865F2; padding: 8px 12px 7px; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: filter .15s ease; }
+.discord-btn:hover { filter: brightness(1.15); }
+@media (max-width: 820px) { .discord-btn { position: absolute; top: 46px; right: 18px; margin: 0; padding: 5px 9px 4px; font-size: 11px; } }
