@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
-<link rel="stylesheet" href="style.css?v=202611302145">
+<link rel="stylesheet" href="style.css?v=202612010300">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     <img class="bg" src="img/indie-story-bg.jpg" alt="">
     <div class="wrap">
       <div>
-        <span class="label" style="--c:var(--gold)">INDIE CROSS</span>
+        <span class="label" style="--c:var(--gold)">INDIE CROSS · VS AFTON · VS FNAF 2</span>
         <h1 class="h-xl" style="margin-top:14px;font-size:clamp(40px,6vw,76px)">ACHIEVEMENTS</h1>
       </div>
       <img class="sk" src="img/sk-cup.webp" alt="" style="width:min(260px,30%)">
@@ -55,6 +55,7 @@
         <a class="btn embed-hide" href="play.html">▶ PLAY</a>
       </div>
       <div id="achList"></div>
+      <div id="psychAch"></div>
     </div>
   </section>
 </main>
@@ -114,6 +115,49 @@
 </script>
 
 
+<script>
+(function () {
+  // Vs Afton and Vs FNaF 2 run on Psych Engine and share its awards (Vs Ourple Guy has achievements turned off).
+  // Only the ones these mods can actually give are listed (the base game's week awards can't be earned here).
+  var LIST = [
+    ["friday_night_play", "Freaky on a Friday Night", "Play on a Friday... Night."],
+    ["ur_bad", "What a Funkin' Disaster!", "Complete a song with a rating lower than 20%."],
+    ["ur_good", "Perfectionist", "Complete a song with a rating of 100%."],
+    ["oversinging", "Oversinging Much...?", "Hold down a note for 10 seconds."],
+    ["hype", "Hyperactive", "Finish a song without going idle."],
+    ["two_keys", "Just the Two of Us", "Finish a song pressing only two keys."],
+    ["toastie", "Toaster Gamer", "Have you tried to run the game on a toaster?"]
+  ];
+  var MODS = [
+    ["VS AFTON", "afton-achievements", "#12fa05", "https://m1ldn3ss.github.io/VsAfton-Port/", "vs-afton.html"],
+    ["VS FNAF 2", "fnaf2-achievements", "#ffb347", null, "vs-fnaf2.html"]
+  ];
+  var html = "";
+  MODS.forEach(function (m) {
+    var data = null;
+    try { data = JSON.parse(localStorage.getItem(m[1]) || "null"); } catch (e) {}
+    var got = {};
+    ((data && data.unlocked) || []).forEach(function (id) { got[id] = true; });
+    var have = LIST.filter(function (a) { return got[a[0]]; }).length;
+    html += '<h2 class="ach-tier ach-mod" style="--c:' + m[2] + '">' + m[0] + ' · ' + have + ' / ' + LIST.length + '</h2>';
+    html += '<p class="muted ach-note">' + (data
+      ? "From the browser version on this device" + (data.updated ? " · last updated " + new Date(data.updated).toLocaleString() : "") + "."
+      : (m[3] ? 'No save on this device yet. <a href="' + m[3] + '" target="_blank" rel="noopener">Play it in your browser</a> and your awards show up here.'
+              : 'Shows up here once the browser version is out. <a href="' + m[4] + '">See the mod</a>.')) + '</p>';
+    html += '<div class="ach-grid">';
+    LIST.forEach(function (a) {
+      var on = !!got[a[0]];
+      html += '<div class="ach' + (on ? " on" : "") + '" style="--c:' + m[2] + '">' +
+        '<img src="img/ach/psych/' + a[0] + '.png" alt="" loading="lazy">' +
+        '<div><h3>' + a[1] + '</h3><p>' + a[2] + '</p></div>' +
+        '<span class="state">' + (on ? "UNLOCKED" : "LOCKED") + '</span></div>';
+    });
+    html += "</div>";
+  });
+  document.getElementById("psychAch").innerHTML = html;
+})();
+</script>
+
 <footer>
   <div class="wrap">
     <div>
@@ -123,7 +167,8 @@
     <nav><a href="index.html">Home</a><a href="indie-cross.html">Indie Cross</a><a href="bobs-onslaught.html">Bob's Onslaught</a><a href="install.html">Install</a><a href="report.html">Report a problem</a><a href="https://discord.gg/zdaEHCErP" target="_blank" rel="noopener">Discord</a></nav>
   </div>
 </footer>
-<a class="peek" href="report.html" aria-label="Report a problem"><span>FOUND A BUG?</span><img src="img/bendy-cutout.png" alt=""></a>
-<script src="music.js?v=202611302130"></script>
+<a class="peek" href="report.html" aria-label="Report a problem"><span>FOUND A BUG?</span><img src="img/bendy-cutout.webp" alt="" loading="lazy" decoding="async"></a>
+<script src="music.js?v=202612010300"></script>
+<script src="deco.js?v=202612010300"></script>
 </body>
 </html>

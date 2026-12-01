@@ -12,7 +12,7 @@
 
   var audio = new Audio("audio/menu.mp3");
   audio.loop = true;
-  audio.preload = "auto";
+  audio.preload = "none"; // the 2.6 MB song only downloads once it actually starts playing
 
   // iPhones / iPads ignore audio.volume, so only there the volume goes through Web Audio.
   // Everywhere else the plain volume is used (the mixer can stay muted on some browsers).
@@ -148,6 +148,7 @@
 (function () {
   var peek = document.querySelector(".peek");
   if (!peek) return;
+  if (peek.classList.contains("helpy")) return; // FNaF pages: Helpy is just a friendly pal (no Bendy sound or jumpscare)
   var sound = new Audio("audio/cutout.mp3");
   sound.preload = "auto";
   var touchArmed = false;
@@ -223,6 +224,8 @@
 // To announce a new mod, add a line at the top of the list.
 (function () {
   var NEWS = [
+    { id: "fnaf2-out-2026-12-01", text: "NEW PORT: Vs FNaF 2 is out for Android and playable in your browser!", link: "vs-fnaf2.html", button: "PLAY" },
+    { id: "ourple-web-2026-12-01", text: "Vs Ourple Guy now plays in your browser, phones too!", link: "ourple-guy.html", button: "PLAY" },
     { id: "afton-web-2026-11-30", text: "NEW: Vs Afton is out for Android and playable in your browser!", link: "vs-afton.html", button: "PLAY" },
     { id: "ourple-guy-2026-11-30", text: "NEW PORT: Vs Ourple Guy is out for Android (experimental)!", link: "ourple-guy.html", button: "SEE IT" }
   ];
