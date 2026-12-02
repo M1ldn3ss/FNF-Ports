@@ -1,0 +1,49 @@
+{
+ "indie-cross": {
+  "web": {
+   "build": 50,
+   "date": "2026-12-01"
+  },
+  "android": {
+   "build": 34,
+   "date": "2026-12-02"
+  }
+ },
+ "bobs-onslaught": {
+  "android": {
+   "build": 27,
+   "date": "2026-11-29"
+  }
+ },
+ "vs-afton": {
+  "web": {
+   "build": 18,
+   "date": "2026-12-01"
+  },
+  "android": {
+   "build": 22,
+   "date": "2026-12-02"
+  }
+ },
+ "vs-fnaf2": {
+  "web": {
+   "build": 28,
+   "date": "2026-12-01"
+  },
+  "android": {
+   "build": 15,
+   "date": "2026-12-02"
+  }
+ },
+ "vs-tricky": {
+  "web": {
+   "build": 14,
+   "date": "2026-12-01"
+  },
+  "android": {
+   "build": 6,
+   "date": "2026-12-01"
+  }
+ },
+ "_generated": "2026-12-02T13:43Z"
+}

@@ -317,6 +317,7 @@ html.embed .wrap { padding: 0 20px; }
 .peek.boo span { opacity: 1; transform: none; }
 
 .port.ourple { --c: var(--purple); }
+.port.tricky { --c: var(--r); }
 
 /* ---------------- Bendy peek on phones (first tap) ---------------- */
 .peek.peeked { transform: translateY(8%); }
@@ -425,3 +426,14 @@ html.crashed, html.crashed body { background: #000; margin: 0; height: 100%; cur
 .ach-tier.ach-mod { font-size: 18px; margin-top: 54px; }
 .ach-note { margin: -4px 0 14px; font-size: 14px; }
 .ach-note a { color: var(--d); }
+/* Indie Cross card: Nightmare Bendy inside the card's left side (behind the logo), his claws reaching out past its edge */
+.port.indie, .port.indie .art { overflow: visible; }
+.port.indie:hover .art img.bg { transform: none; }
+.port.indie .art img.pop { right: auto; left: -7%; bottom: -9%; height: 100%; max-width: none; z-index: 1; clip-path: inset(0 0 9% 0); opacity: 0; transform: translateY(18%); transition: transform .35s cubic-bezier(.3,1.5,.5,1), opacity .2s ease; }
+.port.indie .art img.pop.hand { display: none; }
+.port.indie:hover .art img.pop, .port.indie:focus-visible .art img.pop { opacity: 1; transform: translateY(0); }
+/* mods that haven't been fully tested yet (home page cards) */
+.port .art .tag.untested { position: absolute; top: 14px; left: 14px; z-index: 2; background: #e0242b; color: #fff; }
+/* "last updated · build" line (builds.js + builds.json) */
+.buildinfo { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 1px; color: var(--muted); margin: -6px 0 14px; }
+.buildinfo.hero-build { margin: 14px 0 0; font-size: 13px; opacity: .85; }

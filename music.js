@@ -224,10 +224,10 @@
 // To announce a new mod, add a line at the top of the list.
 (function () {
   var NEWS = [
+    { id: "fixes-2026-12-01b", text: "FIXED: phone touch controls, song restarts, Tricky loading and black stages in the browser versions.", link: "index.html#ports", button: "PLAY" },
+    { id: "tricky-out-2026-12-01", text: "NEW PORT: Vs Tricky is out for Android and playable in your browser!", link: "vs-tricky.html", button: "PLAY" },
     { id: "fnaf2-out-2026-12-01", text: "NEW PORT: Vs FNaF 2 is out for Android and playable in your browser!", link: "vs-fnaf2.html", button: "PLAY" },
-    { id: "ourple-web-2026-12-01", text: "Vs Ourple Guy now plays in your browser, phones too!", link: "ourple-guy.html", button: "PLAY" },
     { id: "afton-web-2026-11-30", text: "NEW: Vs Afton is out for Android and playable in your browser!", link: "vs-afton.html", button: "PLAY" },
-    { id: "ourple-guy-2026-11-30", text: "NEW PORT: Vs Ourple Guy is out for Android (experimental)!", link: "ourple-guy.html", button: "SEE IT" }
   ];
   if (document.documentElement.classList.contains("embed")) return;
   var KEY = "fnfports-news-seen";
