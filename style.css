@@ -318,6 +318,8 @@ html.embed .wrap { padding: 0 20px; }
 
 .port.ourple { --c: var(--purple); }
 .port.tricky { --c: var(--r); }
+.port.whitty { --c: #ff7a1a; }
+.port.hex { --c: #4fe3e0; }
 
 /* ---------------- Bendy peek on phones (first tap) ---------------- */
 .peek.peeked { transform: translateY(8%); }
