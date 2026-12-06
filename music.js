@@ -224,7 +224,8 @@
 // To announce a new mod, add a line at the top of the list.
 (function () {
   var NEWS = [
-    { id: "hex-out-2026-12-03", text: "NEW PORT: Vs Hex is out for Android and playable in your browser!", link: "vs-hex.html", button: "PLAY" },
+    { id: "qt-out-2026-12-03", text: "NEW PORT: Vs QT is playable in your browser!", link: "vs-qt.html", button: "PLAY" },
+    { id: "hex-out-2026-12-03", text: "NEW PORT: Vs Hex is playable in your browser!", link: "vs-hex.html", button: "PLAY" },
     { id: "whitty-out-2026-12-02", text: "NEW PORT: Vs Whitty is out for Android and playable in your browser!", link: "vs-whitty.html", button: "PLAY" },
     { id: "fixes-2026-12-01b", text: "FIXED: phone touch controls, song restarts, Tricky loading and black stages in the browser versions.", link: "index.html#ports", button: "PLAY" },
     { id: "tricky-out-2026-12-01", text: "NEW PORT: Vs Tricky is out for Android and playable in your browser!", link: "vs-tricky.html", button: "PLAY" },
